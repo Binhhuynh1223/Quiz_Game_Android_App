@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/levels_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -21,13 +22,14 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Trivia Game',
       debugShowCheckedModeBanner: false,
+      showSemanticsDebugger: false,
       themeMode: themeMode,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.yellow),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.lightBlue,
+          seedColor: Colors.grey,
           brightness: Brightness.dark,
         ),
       ),
@@ -44,6 +46,11 @@ class _MyAppState extends State<MyApp> {
             return MaterialPageRoute(
               builder: (context) =>
                   SettingsScreen(changeThemeMode: changeThemeMode),
+            );
+
+          case SelectLevelScreen.routeName:
+            return MaterialPageRoute(
+              builder: (context) => SelectLevelScreen(),
             );
 
           default:

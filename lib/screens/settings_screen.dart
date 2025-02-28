@@ -27,7 +27,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Scaffold(
         backgroundColor: colorScheme.surface,
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           leading: IconButton(
             icon: Icon(
               Icons.arrow_back,
@@ -42,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
           ),
           centerTitle: true,
-          elevation: 0,
+          elevation: 3,
         ),
         body: SafeArea(
           child: Padding(
