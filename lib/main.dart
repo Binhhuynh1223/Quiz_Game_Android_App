@@ -22,14 +22,13 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp(
       title: 'Trivia Game',
       debugShowCheckedModeBanner: false,
-      showSemanticsDebugger: false,
       themeMode: themeMode,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.yellow),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.grey,
+          seedColor: Colors.lightBlue,
           brightness: Brightness.dark,
         ),
       ),
@@ -41,16 +40,14 @@ class _MyAppState extends State<MyApp> {
               builder: (context) =>
                   HomeScreen(changeThemeMode: changeThemeMode),
             );
-
+          case LevelScreen.routeName:
+            return MaterialPageRoute(
+              builder: (context) => const LevelScreen(),
+            );
           case SettingsScreen.routeName:
             return MaterialPageRoute(
               builder: (context) =>
                   SettingsScreen(changeThemeMode: changeThemeMode),
-            );
-
-          case SelectLevelScreen.routeName:
-            return MaterialPageRoute(
-              builder: (context) => SelectLevelScreen(),
             );
 
           default:

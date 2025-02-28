@@ -1,127 +1,70 @@
 import 'package:flutter/material.dart';
 
-class SelectLevelScreen extends StatelessWidget {
-  const SelectLevelScreen({super.key});
+class LevelScreen extends StatelessWidget {
+  static const routeName = '/level';
 
-  static const routeName = '/selectlevel';
+  const LevelScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         leading: IconButton(
           icon: Icon(
-            Icons.arrow_back_outlined,
+            Icons.arrow_back,
             color: Theme.of(context).colorScheme.onSurface,
-            size: 24,
           ),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Text(
-            'Select Level',
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
+        title: Text(
+          'Choose Topic',
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
         ),
         centerTitle: true,
-        elevation: 3,
+        elevation: 0,
       ),
-      body: SafeArea(
-        top: true,
+      body: GridView.count(
+        padding: const EdgeInsets.all(16),
+        crossAxisCount: 2,
+        childAspectRatio: 1.0,
+        mainAxisSpacing: 16,
+        crossAxisSpacing: 16,
+        children: [
+          _buildTopicCard(context, 'Science', Icons.science, colorScheme.primary),
+          _buildTopicCard(context, 'History', Icons.history_edu, colorScheme.secondary),
+          _buildTopicCard(context, 'Geography', Icons.public, colorScheme.tertiary),
+          _buildTopicCard(context, 'Sports', Icons.sports, colorScheme.error),
+          _buildTopicCard(context, 'Art', Icons.palette, colorScheme.primary),
+          _buildTopicCard(context, 'Music', Icons.music_note, colorScheme.secondary),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopicCard(
+      BuildContext context, String title, IconData icon, Color color) {
+    return Card(
+      elevation: 4,
+      child: InkWell(
+        onTap: () {},
         child: Column(
-          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(0, 16, 0, 32),
-                scrollDirection: Axis.vertical,
-                itemCount: 3,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                    child: InkWell(
-                      splashColor: Colors.transparent,
-                      focusColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                      highlightColor: Colors.transparent,
-                      onTap: () {},
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color:
-                              Theme.of(context).colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondaryContainer),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.max,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                mainAxisSize: MainAxisSize.max,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(12),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.asset(
-                                        'assets/logo.jpeg', // Đổi hình ảnh ở đây
-                                        width: 50,
-                                        height: 50,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.max,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Level ${index + 1}', // Tên cấp độ
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .headlineSmall,
-                                        ),
-                                        Text(
-                                          'Level ${index + 1}\'s description', // Mô tả cấp độ
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 8),
-                                    child: Icon(
-                                      Icons.lock,
-                                      color: Colors.grey,
-                                      size: 24,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+            Icon(
+              icon,
+              size: 48,
+              color: color,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ],
         ),
