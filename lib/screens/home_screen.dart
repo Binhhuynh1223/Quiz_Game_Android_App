@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'settings_screen.dart';
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.changeThemeMode});
 
@@ -55,16 +53,18 @@ class HomeScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/selectlevel');
+                        },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
+                          backgroundColor: colorScheme.primaryContainer,
                           padding: EdgeInsets.symmetric(
                               horizontal: 110, vertical: 15),
                         ),
                         child: Text(
                           'Play Now',
                           style: TextStyle(
-                            color: colorScheme.onPrimary,
+                            color: colorScheme.onPrimaryContainer,
                             fontSize: 25,
                             fontWeight: FontWeight.w500,
                           ),
@@ -73,18 +73,17 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(height: 30),
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context)
-                              .pushNamed(SettingsScreen.routeName);
+                          Navigator.of(context).pushNamed('/settings');
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: colorScheme.secondary,
+                          backgroundColor: colorScheme.secondaryContainer,
                           padding: EdgeInsets.symmetric(
                               horizontal: 110, vertical: 15),
                         ),
                         child: Text(
                           'Settings',
                           style: TextStyle(
-                            color: colorScheme.onSecondary,
+                            color: colorScheme.onSecondaryContainer,
                             fontSize: 25,
                             fontWeight: FontWeight.w500,
                           ),
