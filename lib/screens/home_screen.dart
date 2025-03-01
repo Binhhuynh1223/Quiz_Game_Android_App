@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'settings_screen.dart';
-import 'levels_screen.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.changeThemeMode});
 
@@ -56,8 +54,7 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context)
-                              .pushNamed(LevelScreen.routeName);
+                          Navigator.of(context).pushNamed("/levels");
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: colorScheme.primary,
@@ -76,8 +73,7 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(height: 30),
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.of(context)
-                              .pushNamed(SettingsScreen.routeName);
+                          Navigator.of(context).pushNamed("/settings");
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: colorScheme.secondary,

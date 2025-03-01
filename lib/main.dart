@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/levels_screen.dart';
+import 'screens/game_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -48,6 +50,10 @@ class _MyAppState extends State<MyApp> {
             return MaterialPageRoute(
               builder: (context) =>
                   SettingsScreen(changeThemeMode: changeThemeMode),
+            );
+          case GameScreen.routeName:
+            return MaterialPageRoute(
+              builder: (context) => const GameScreen(),
             );
 
           default:
