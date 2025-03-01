@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class LevelScreen extends StatelessWidget {
-  static const routeName = '/level';
+  static const routeName = '/levels';
 
   const LevelScreen({super.key});
 
@@ -36,12 +36,16 @@ class LevelScreen extends StatelessWidget {
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
         children: [
-          _buildTopicCard(context, 'Science', Icons.science, colorScheme.primary),
-          _buildTopicCard(context, 'History', Icons.history_edu, colorScheme.secondary),
-          _buildTopicCard(context, 'Geography', Icons.public, colorScheme.tertiary),
+          _buildTopicCard(
+              context, 'Science', Icons.science, colorScheme.primary),
+          _buildTopicCard(
+              context, 'History', Icons.history_edu, colorScheme.secondary),
+          _buildTopicCard(
+              context, 'Geography', Icons.public, colorScheme.tertiary),
           _buildTopicCard(context, 'Sports', Icons.sports, colorScheme.error),
           _buildTopicCard(context, 'Art', Icons.palette, colorScheme.primary),
-          _buildTopicCard(context, 'Music', Icons.music_note, colorScheme.secondary),
+          _buildTopicCard(
+              context, 'Music', Icons.music_note, colorScheme.secondary),
         ],
       ),
     );
@@ -52,7 +56,9 @@ class LevelScreen extends StatelessWidget {
     return Card(
       elevation: 4,
       child: InkWell(
-        onTap: () {},
+        onTap: () {
+          Navigator.of(context).pushNamed("/game");
+        },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
