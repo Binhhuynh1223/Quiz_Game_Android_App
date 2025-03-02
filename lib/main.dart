@@ -4,6 +4,7 @@ import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/levels_screen.dart';
 import 'screens/game_screen.dart';
+import 'screens/achievements_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -54,6 +55,10 @@ class _MyAppState extends State<MyApp> {
           case GameScreen.routeName:
             return MaterialPageRoute(
               builder: (context) => const GameScreen(),
+            );
+          case AchievementsScreen.routeName:
+            return MaterialPageRoute(
+              builder: (context) => const AchievementsScreen(),
             );
 
           default:

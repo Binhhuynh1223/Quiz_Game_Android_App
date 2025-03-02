@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'achievements_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.changeThemeMode});
@@ -12,6 +13,20 @@ class HomeScreen extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: Icon(
+              Icons.emoji_events,
+              color: Colors.blueGrey,
+              size: 40,
+            ),
+            onPressed: () {
+              Navigator.of(context).pushNamed(AchievementsScreen.routeName);
+            },
+          ),
+        ],
+      ),
       backgroundColor: colorScheme.surface,
       body: SafeArea(
         top: true,
