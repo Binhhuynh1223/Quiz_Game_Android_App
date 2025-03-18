@@ -46,6 +46,21 @@ class LevelScreen extends StatelessWidget {
           _buildTopicCard(context, 'Art', Icons.palette, colorScheme.primary),
           _buildTopicCard(
               context, 'Music', Icons.music_note, colorScheme.secondary),
+          _buildTopicCard(context, 'Film', Icons.movie, colorScheme.tertiary),
+          _buildTopicCard(
+              context, 'Books', Icons.menu_book, colorScheme.primary),
+          _buildTopicCard(
+              context, 'Mythology', Icons.auto_awesome, colorScheme.secondary),
+          _buildTopicCard(
+              context, 'Vehicle', Icons.directions_car, colorScheme.tertiary),
+          _buildTopicCard(
+              context, 'Animals', Icons.pets, colorScheme.error),
+          _buildTopicCard(
+              context, 'Politics', Icons.account_balance, colorScheme.primary),
+          _buildTopicCard(
+              context, 'Celebrities', Icons.star, colorScheme.secondary),
+          _buildTopicCard(
+              context, 'Anime', Icons.face, colorScheme.tertiary),
         ],
       ),
     );
@@ -57,7 +72,10 @@ class LevelScreen extends StatelessWidget {
       elevation: 4,
       child: InkWell(
         onTap: () {
-          Navigator.of(context).pushNamed("/game");
+          Navigator.of(context).pushNamed(
+            "/game",
+            arguments: title,
+          );
         },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

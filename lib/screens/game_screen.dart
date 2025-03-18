@@ -1,11 +1,51 @@
 import 'package:flutter/material.dart';
+import '../models/question.dart';
+import '../services/pocketbase_service.dart';
+import 'package:html_unescape/html_unescape.dart';
 
-class GameScreen extends StatelessWidget {
-  const GameScreen({
-    super.key,
-  });
-
+class GameScreen extends StatefulWidget {
   static const routeName = '/game';
+  final String category;
+
+  const GameScreen({super.key, required this.category});
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  late Future<List<Question>> _questionsFuture;
+  int _currentQuestionIndex = 0;
+  List<Question> _questions = [];
+  final _unescape = HtmlUnescape();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuestions();
+  }
+
+  Future<void> _loadQuestions() async {
+    print('Loading questions for category: ${widget.category}');
+    _questionsFuture =
+        PocketBaseService().getRandomQuestionsByCategory(widget.category);
+
+    // Debug print the loaded questions
+    final questions = await _questionsFuture;
+    print('Loaded ${questions.length} questions');
+    if (questions.isNotEmpty) {
+      print('First question: ${questions[0].question}');
+    }
+  }
+
+  List<String> _getAllAnswers(Question question) {
+    List<String> allAnswers = question.incorrectAnswers
+        .map((answer) => _unescape.convert(answer))
+        .toList();
+    allAnswers.add(_unescape.convert(question.correctAnswer));
+    allAnswers.shuffle();
+    return allAnswers;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +67,7 @@ class GameScreen extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
-            'Quiz\'s topic',
+            widget.category,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
@@ -36,37 +76,56 @@ class GameScreen extends StatelessWidget {
           elevation: 0,
         ),
         body: SafeArea(
-          child: Align(
-            alignment: Alignment.center,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Material(
-                    elevation: 4,
-                    borderRadius: BorderRadius.circular(12),
-                    color: colorScheme.primaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Text(
-                              'Question 1/20',
+          child: FutureBuilder<List<Question>>(
+            future: _questionsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (snapshot.hasError) {
+                print('Error in FutureBuilder: ${snapshot.error}');
+                return Center(
+                    child: Text('Error loading questions: ${snapshot.error}'));
+              }
+
+              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                print(
+                    'No questions available for category: ${widget.category}');
+                return const Center(
+                    child: Text('No questions available for this category'));
+              }
+
+              _questions = snapshot.data!;
+              final currentQuestion = _questions[_currentQuestionIndex];
+              final allAnswers = _getAllAnswers(currentQuestion);
+
+              return Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Material(
+                      elevation: 4,
+                      borderRadius: BorderRadius.circular(12),
+                      color: colorScheme.tertiaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Question ${_currentQuestionIndex + 1}/10',
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyLarge
                                   ?.copyWith(
-                                      color: colorScheme.onPrimaryContainer),
+                                    color: colorScheme.onTertiaryContainer,
+                                  ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 30),
-                            child: Text(
-                              'This is a long text with the purpose of simulating the actual question when the game is completed',
+                            const SizedBox(height: 8),
+                            Text(
+                              _unescape.convert(currentQuestion.question),
                               style: Theme.of(context)
                                   .textTheme
                                   .headlineMedium
@@ -75,50 +134,51 @@ class GameScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  ListView.builder(
-                    physics: NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: 4,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: allAnswers.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (_currentQuestionIndex < 9) {
+                                setState(() {
+                                  _currentQuestionIndex++;
+                                });
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              backgroundColor: colorScheme.secondaryContainer,
+                              elevation: 2,
                             ),
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .secondaryContainer,
-                            elevation: 2,
+                            child: Text(
+                              allAnswers[index],
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    color: colorScheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
                           ),
-                          child: Text(
-                            'Option ${index + 1}', // Placeholder for option text
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSecondaryContainer,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
