@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'services/pocketbase_service.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
@@ -7,6 +8,7 @@ import 'screens/game_screen.dart';
 import 'screens/achievements_screen.dart';
 
 void main() {
+  PocketBaseService();
   runApp(const MyApp());
 }
 
@@ -53,8 +55,9 @@ class _MyAppState extends State<MyApp> {
                   SettingsScreen(changeThemeMode: changeThemeMode),
             );
           case GameScreen.routeName:
+            final category = settings.arguments as String;
             return MaterialPageRoute(
-              builder: (context) => const GameScreen(),
+              builder: (context) => GameScreen(category: category),
             );
           case AchievementsScreen.routeName:
             return MaterialPageRoute(
