@@ -1,54 +1,25 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pocketbase/pocketbase.dart';
-import '../models/question.dart';
 
-class PocketBaseService {
-  static final PocketBaseService _instance = PocketBaseService._internal();
-  late final PocketBase client;
+PocketBase? _pocketbase;
 
-  factory PocketBaseService() {
-    return _instance;
+Future<PocketBase> getPocketbaseInstance() async {
+  if (_pocketbase != null) {
+    return _pocketbase!;
   }
 
-  PocketBaseService._internal() {
-    client = PocketBase('http://10.0.2.2:8090');
-  }
+  final prefs = await SharedPreferences.getInstance();
 
-  Future<List<RecordModel>> getQuestions() async {
-    try {
-      final records = await client.collection('questions').getFullList();
-      return records;
-    } catch (e) {
-      print('Error fetching questions: $e');
-      return [];
-    }
-  }
+  final store = AsyncAuthStore(
+    save: (String data) async => prefs.setString('pb_auth', data),
+    initial: prefs.getString('pb_auth'),
+  );
 
-  Future<List<Question>> getRandomQuestionsByCategory(String category) async {
-    try {
-      // First, try to get the raw response
-      final ResultList result = await client.collection('questions').getList(
-            page: 1,
-            perPage: 500,
-            filter: 'category ~ "$category"',
-          );
-
-      if (result.items.isEmpty) {
-        print('No questions found for category: $category');
-        return [];
-      }
-
-      final questions = result.items.map((record) {
-        final data = record.toJson();
-        data['id'] = record.toJson()['id'].toString();
-        return Question.fromJson(data);
-      }).toList();
-
-      questions.shuffle();
-      return questions.take(10).toList();
-    } catch (e, stackTrace) {
-      print('Error fetching questions by category: $e');
-      print('Stack trace: $stackTrace');
-      return [];
-    }
-  }
+  final baseUrl = dotenv.env['POCKETBASE_URL'] ?? 'http://10.0.2.2:8090';
+  _pocketbase = PocketBase(
+    baseUrl,
+    authStore: store,
+  );
+  return _pocketbase!;
 }

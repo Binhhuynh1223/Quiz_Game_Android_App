@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
-import '../services/pocketbase_service.dart';
+import '../services/question_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 
 class GameScreen extends StatefulWidget {
@@ -28,7 +28,7 @@ class _GameScreenState extends State<GameScreen> {
   Future<void> _loadQuestions() async {
     print('Loading questions for category: ${widget.category}');
     _questionsFuture =
-        PocketBaseService().getRandomQuestionsByCategory(widget.category);
+        QuestionService().getRandomQuestionsByCategory(widget.category);
 
     // Debug print the loaded questions
     final questions = await _questionsFuture;
@@ -130,7 +130,7 @@ class _GameScreenState extends State<GameScreen> {
                                   .textTheme
                                   .headlineMedium
                                   ?.copyWith(
-                                    color: colorScheme.onTertiaryContainer,
+                                    color: colorScheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
