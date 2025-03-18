@@ -2,7 +2,7 @@ import 'package:pocketbase/pocketbase.dart';
 
 import '../models/user.dart';
 
-import 'pocketbase_service2.dart';
+import 'pocketbase_service.dart';
 
 class AuthService {
   void Function(User? user)? onAuthChange;

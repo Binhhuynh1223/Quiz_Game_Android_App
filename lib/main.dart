@@ -1,10 +1,12 @@
 // lib/main.dart
 import 'package:ct484_project/screens/auth_screen.dart';
 import 'package:flutter/material.dart';
-import 'services/pocketbase_service.dart';
+import 'services/question_service.dart';
+
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:ct484_project/providers/auth_manager.dart';
+
 import 'screens/home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/levels_screen.dart';
@@ -12,7 +14,7 @@ import 'screens/game_screen.dart';
 import 'screens/achievements_screen.dart';
 
 void main() async {
-  PocketBaseService();
+  QuestionService();
   await dotenv.load(fileName: ".env");
   runApp(const MyApp());
 }
