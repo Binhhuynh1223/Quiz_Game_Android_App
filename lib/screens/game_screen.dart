@@ -46,7 +46,7 @@ class GameScreen extends StatelessWidget {
                   Material(
                     elevation: 4,
                     borderRadius: BorderRadius.circular(12),
-                    color: colorScheme.tertiaryContainer,
+                    color: colorScheme.primaryContainer,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -60,7 +60,7 @@ class GameScreen extends StatelessWidget {
                                   .textTheme
                                   .bodyLarge
                                   ?.copyWith(
-                                      color: colorScheme.onTertiaryContainer),
+                                      color: colorScheme.onPrimaryContainer),
                             ),
                           ),
                           Padding(
@@ -71,7 +71,7 @@ class GameScreen extends StatelessWidget {
                                   .textTheme
                                   .headlineMedium
                                   ?.copyWith(
-                                    color: colorScheme.onTertiaryContainer,
+                                    color: colorScheme.onPrimaryContainer,
                                     fontWeight: FontWeight.w500,
                                   ),
                             ),
