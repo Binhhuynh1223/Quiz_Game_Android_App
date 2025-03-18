@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:ct484_project/providers/auth_manager.dart';
 
 class SettingsScreen extends StatefulWidget {
   final Function(bool) changeThemeMode;
@@ -37,7 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           title: Text(
             'Settings',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -79,6 +81,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: false,
                   onChanged: (value) {},
                 ),
+                const SizedBox(
+                  height: 30,
+                ),
+                _buildAuthButton(context),
               ],
             ),
           ),
@@ -125,6 +131,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
           inactiveThumbColor: Theme.of(context).disabledColor,
         ),
       ],
+    );
+  }
+
+  Widget _buildAuthButton(BuildContext context) {
+    return Consumer<AuthManager>(
+      builder: (context, authManager, child) {
+        return ElevatedButton(
+          onPressed: () {
+            if (authManager.isAuth) {
+              // Đăng xuất mà không điều hướng
+              context.read<AuthManager>().logout();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Signed out successfully!')),
+              );
+            } else {
+              // Điều hướng đến AuthScreen khi chưa đăng nhập
+              Navigator.of(context).pushNamed("/auth");
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            elevation: 2,
+          ),
+          child: Text(
+            authManager.isAuth
+                ? 'Signed in as ${authManager.user?.email ?? ''}'
+                : 'Sign in to save your data',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        );
+      },
     );
   }
 }
