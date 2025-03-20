@@ -1,4 +1,3 @@
-// lib/main.dart
 import 'package:ct484_project/screens/auth_screen.dart';
 import 'package:flutter/material.dart';
 import 'services/question_service.dart';
