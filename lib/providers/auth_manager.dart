@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/user.dart';
 import '../services/auth_service.dart';
+import '../services/achievement_service.dart';
 
 class AuthManager with ChangeNotifier {
   late final AuthService _authService;
@@ -29,8 +30,12 @@ class AuthManager with ChangeNotifier {
     return _authService.signup(email, password);
   }
 
-  Future<User> login(String email, String password) {
-    return _authService.login(email, password);
+  Future<User> login(String email, String password) async {
+    final user = await _authService.login(email, password);
+    _loggedInUser = user;
+    await AchievementService().loadAchievements(user.id); // Load achievements
+    notifyListeners();
+    return user;
   }
 
   Future<void> tryAutoLogin() async {

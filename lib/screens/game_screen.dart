@@ -1,10 +1,12 @@
-import 'package:ct484_project/services/database_service.dart';
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/question_service.dart';
 import '../services/audio_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 import './result_screen.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_manager.dart';
+import '../services/achievement_service.dart';
 
 class GameScreen extends StatefulWidget {
   static const routeName = '/game';
@@ -100,9 +102,7 @@ class _GameScreenState extends State<GameScreen>
     });
 
     _animationController.forward(from: 0);
-
     final navigator = Navigator.of(context);
-
     // Wait before moving to next question
     Future.delayed(const Duration(milliseconds: 1500), () async {
       if (_currentQuestionIndex < 9) {
@@ -114,9 +114,21 @@ class _GameScreenState extends State<GameScreen>
           _currentEmoji = '🤔';
         });
       } else {
-        DatabaseService().updateStatistics(isPerfect: _score == 10);
+        // Update achievements if user is authenticated
+        final authManager = context.read<AuthManager>();
+        if (authManager.isAuth) {
+          final totalQuestions = _questions.length;
+          final incorrectAnswers = totalQuestions - _score;
+
+          AchievementService().updateAchievements(
+            authManager.user!.id,
+            questionsPlayed: totalQuestions,
+            correctAnswers: _score,
+            incorrectAnswers: incorrectAnswers,
+          );
+        }
         await AudioService().playQuizCompleteSound();
-        // Navigate to result screen when quiz is complete
+        // Navigate to result screen
         navigator.pushReplacement(
           MaterialPageRoute(
             builder: (ctx) => ResultScreen(
@@ -221,62 +233,54 @@ class _GameScreenState extends State<GameScreen>
                         ),
                         const SizedBox(height: 24),
                         // Question card
-                        SizedBox(
-                          height: 200,
-                          child: Material(
-                            elevation: 4,
-                            borderRadius: BorderRadius.circular(12),
-                            color: colorScheme.tertiaryContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                        Material(
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(12),
+                          color: colorScheme.tertiaryContainer,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'Question ${_currentQuestionIndex + 1}/10',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(
-                                                color: colorScheme
-                                                    .onPrimaryContainer,
-                                              ),
-                                        ),
-                                        Text(
-                                          'Score: $_score',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(
-                                                color: colorScheme
-                                                    .onPrimaryContainer,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
                                     Text(
-                                      _unescape
-                                          .convert(currentQuestion.question),
+                                      'Question ${_currentQuestionIndex + 1}/10',
                                       style: Theme.of(context)
                                           .textTheme
-                                          .headlineMedium
+                                          .bodyLarge
                                           ?.copyWith(
                                             color:
                                                 colorScheme.onPrimaryContainer,
-                                            fontWeight: FontWeight.w500,
                                           ),
-                                      softWrap: true,
+                                    ),
+                                    Text(
+                                      'Score: $_score',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color:
+                                                colorScheme.onPrimaryContainer,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ],
                                 ),
-                              ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  _unescape.convert(currentQuestion.question),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        color: colorScheme.onPrimaryContainer,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
