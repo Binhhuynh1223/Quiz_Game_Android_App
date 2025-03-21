@@ -1,4 +1,7 @@
+import 'package:audio_session/audio_session.dart';
 import 'package:ct484_project/screens/auth_screen.dart';
+import 'package:ct484_project/services/audio_service.dart';
+import 'package:ct484_project/services/theme_service.dart';
 import 'package:flutter/material.dart';
 import 'services/question_service.dart';
 
@@ -13,8 +16,23 @@ import 'screens/game_screen.dart';
 import 'screens/achievements_screen.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final session = await AudioSession.instance;
+  await session.configure(AudioSessionConfiguration(
+    avAudioSessionCategory: AVAudioSessionCategory.playback,
+    avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.mixWithOthers,
+    avAudioSessionMode: AVAudioSessionMode.defaultMode,
+    androidAudioAttributes: const AndroidAudioAttributes(
+      contentType: AndroidAudioContentType.music,
+      usage: AndroidAudioUsage.media,
+    ),
+    androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
+    androidWillPauseWhenDucked: false,
+  ));
+
   QuestionService();
   await dotenv.load(fileName: ".env");
+  await AudioService().init();
   runApp(const MyApp());
 }
 
@@ -26,7 +44,28 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  ThemeMode themeMode = ThemeMode.light;
+  bool _isDarkMode = false;
+  final ThemeService _themeService = ThemeService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme(); // Đọc trạng thái dark mode khi khởi động
+  }
+
+  Future<void> _loadTheme() async {
+    bool isDarkMode = await _themeService.isDarkMode();
+    setState(() {
+      _isDarkMode = isDarkMode;
+    });
+  }
+
+  void changeThemeMode(bool isDarkMode) {
+    setState(() {
+      _isDarkMode = isDarkMode;
+    });
+    _themeService.setDarkMode(isDarkMode); // Lưu trạng thái
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +78,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp(
         title: 'Trivia Game',
         debugShowCheckedModeBanner: false,
-        themeMode: themeMode,
+        themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue),
         ),
@@ -91,11 +130,5 @@ class _MyAppState extends State<MyApp> {
         },
       ),
     );
-  }
-
-  void changeThemeMode(bool isBright) {
-    setState(() {
-      isBright ? themeMode = ThemeMode.light : themeMode = ThemeMode.dark;
-    });
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/question_service.dart';
+import '../services/audio_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 import './result_screen.dart';
 import 'package:provider/provider.dart';
@@ -45,11 +46,14 @@ class _GameScreenState extends State<GameScreen>
 
     _animationController.forward();
     _loadQuestions();
+    AudioService().playMusic();
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    AudioService().stopMusic();
+    AudioService().dispose();
     super.dispose();
   }
 
@@ -90,15 +94,17 @@ class _GameScreenState extends State<GameScreen>
           _unescape.convert(_questions[_currentQuestionIndex].correctAnswer)) {
         _score++;
         _currentEmoji = '😄';
+        AudioService().playCorrectAnswerSound();
       } else {
         _currentEmoji = '😢';
+        AudioService().playWrongAnswerSound();
       }
     });
 
     _animationController.forward(from: 0);
-
+    final navigator = Navigator.of(context);
     // Wait before moving to next question
-    Future.delayed(const Duration(milliseconds: 1500), () {
+    Future.delayed(const Duration(milliseconds: 1500), () async {
       if (_currentQuestionIndex < 9) {
         setState(() {
           _currentQuestionIndex++;
@@ -121,9 +127,11 @@ class _GameScreenState extends State<GameScreen>
             incorrectAnswers: incorrectAnswers,
           );
         }
-
+        await AudioService().stopMusic();
+        AudioService().playQuizCompleteSound();
+        await Future.delayed(Duration(seconds: 1));
         // Navigate to result screen
-        Navigator.of(context).pushReplacement(
+        navigator.pushReplacement(
           MaterialPageRoute(
             builder: (ctx) => ResultScreen(
               score: _score,
@@ -170,7 +178,9 @@ class _GameScreenState extends State<GameScreen>
               Icons.arrow_back,
               color: Theme.of(context).colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
           ),
           title: Text(
             widget.category,
@@ -225,54 +235,61 @@ class _GameScreenState extends State<GameScreen>
                         ),
                         const SizedBox(height: 24),
                         // Question card
-                        Material(
-                          elevation: 4,
-                          borderRadius: BorderRadius.circular(12),
-                          color: colorScheme.tertiaryContainer,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                        SizedBox(
+                          height: 200,
+                          child: Material(
+                            elevation: 4,
+                            borderRadius: BorderRadius.circular(12),
+                            color: colorScheme.tertiaryContainer,
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Question ${_currentQuestionIndex + 1}/10',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.copyWith(
-                                            color:
-                                                colorScheme.onPrimaryContainer,
-                                          ),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Question ${_currentQuestionIndex + 1}/10',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(
+                                                color: colorScheme
+                                                    .onPrimaryContainer,
+                                              ),
+                                        ),
+                                        Text(
+                                          'Score: $_score',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(
+                                                color: colorScheme
+                                                    .onPrimaryContainer,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                        ),
+                                      ],
                                     ),
+                                    const SizedBox(height: 16),
                                     Text(
-                                      'Score: $_score',
+                                      _unescape
+                                          .convert(currentQuestion.question),
                                       style: Theme.of(context)
                                           .textTheme
-                                          .bodyLarge
+                                          .headlineMedium
                                           ?.copyWith(
                                             color:
                                                 colorScheme.onPrimaryContainer,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: FontWeight.w500,
                                           ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  _unescape.convert(currentQuestion.question),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium
-                                      ?.copyWith(
-                                        color: colorScheme.onPrimaryContainer,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -287,42 +304,47 @@ class _GameScreenState extends State<GameScreen>
                       ],
                     ),
                     // Answer buttons
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _currentAnswers.length,
-                      itemBuilder: (context, index) {
-                        final answer = _currentAnswers[index];
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: ElevatedButton(
-                            onPressed: _hasAnswered
-                                ? null
-                                : () => _handleAnswerSelected(answer),
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.all(16),
-                              backgroundColor: _getButtonColor(answer),
-                              disabledBackgroundColor: _getButtonColor(answer),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                    Expanded(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: _currentAnswers.length,
+                        itemBuilder: (context, index) {
+                          final answer = _currentAnswers[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: ElevatedButton(
+                              onPressed: _hasAnswered
+                                  ? null
+                                  : () {
+                                      _handleAnswerSelected(answer);
+                                    },
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.all(16),
+                                backgroundColor: _getButtonColor(answer),
+                                disabledBackgroundColor:
+                                    _getButtonColor(answer),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: Text(
+                                answer,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      color: _hasAnswered
+                                          ? Colors.black87
+                                          : colorScheme.onSecondaryContainer,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                textAlign: TextAlign.center,
                               ),
                             ),
-                            child: Text(
-                              answer,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    color: _hasAnswered
-                                        ? Colors.black87
-                                        : colorScheme.onSecondaryContainer,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),

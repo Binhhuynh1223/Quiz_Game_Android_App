@@ -1,3 +1,4 @@
+import 'package:ct484_project/services/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ct484_project/providers/auth_manager.dart';
@@ -17,6 +18,17 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  double _soundVolume = 0.5;
+  double _musicVolume = 0.5;
+
+  @override
+  void initState() {
+    super.initState();
+    // Lấy giá trị ban đầu từ AudioService
+    _soundVolume = AudioService().soundVolume;
+    _musicVolume = AudioService().musicVolume;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -31,12 +43,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
           leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
+              icon: Icon(
+                Icons.arrow_back,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+              }),
           title: Text(
             'Settings',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -55,31 +68,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   context,
                   label: 'Sound',
                   widget: Slider(
-                    value: 0.5,
+                    value: _soundVolume,
                     min: 0,
                     max: 1,
-                    onChanged: (value) {},
+                    onChanged: (value) {
+                      setState(() {
+                        _soundVolume = value;
+                      });
+                      AudioService().setSoundVolume(value);
+                    },
                   ),
                 ),
-                _buildSettingSwitch(
+                _buildSettingOption(
                   context,
                   label: 'Music',
-                  value: true,
-                  onChanged: (value) {},
+                  widget: Slider(
+                    value: _musicVolume,
+                    min: 0,
+                    max: 1,
+                    onChanged: (value) {
+                      setState(() {
+                        _musicVolume = value;
+                      });
+                      AudioService().setMusicVolume(value);
+                    },
+                  ),
                 ),
                 _buildSettingSwitch(
                   context,
                   label: 'Dark Mode',
                   value: isDarkMode,
-                  onChanged: (value) {
-                    widget.changeThemeMode(!value);
+                  onChanged: (newValue) {
+                    widget.changeThemeMode(newValue);
                   },
-                ),
-                _buildSettingSwitch(
-                  context,
-                  label: 'Vibration',
-                  value: false,
-                  onChanged: (value) {},
                 ),
                 const SizedBox(
                   height: 30,
@@ -124,10 +145,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         Switch.adaptive(
           value: value,
-          onChanged: onChanged,
-          activeColor: Theme.of(context).primaryColor,
-          activeTrackColor: Theme.of(context).colorScheme.secondary,
-          inactiveTrackColor: Theme.of(context).colorScheme.secondary,
+          onChanged: (newValue) {
+            onChanged(newValue);
+          },
+          activeColor: Theme.of(context).colorScheme.onSurface,
+          activeTrackColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+          inactiveTrackColor:
+              Theme.of(context).colorScheme.surfaceContainerHigh,
           inactiveThumbColor: Theme.of(context).disabledColor,
         ),
       ],

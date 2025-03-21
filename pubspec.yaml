@@ -22,6 +22,8 @@ dependencies:
   image_picker: ^1.1.2
   sqflite: ^2.0.0+4
   path: ^1.8.0
+  just_audio: ^0.9.36
+  audio_session: ^0.1.18
 
 dev_dependencies:
   flutter_test:
@@ -33,4 +35,8 @@ flutter:
 
   assets:
     - assets/
+    - assets/audio/background_music.mp3
+    - assets/audio/correct_answer.mp3
+    - assets/audio/wrong_answer.mp3
+    - assets/audio/quiz_complete.mp3
     - .env
