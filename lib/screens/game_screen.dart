@@ -2,6 +2,7 @@ import 'package:ct484_project/services/database_service.dart';
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/question_service.dart';
+import '../services/audio_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 import './result_screen.dart';
 
@@ -43,11 +44,14 @@ class _GameScreenState extends State<GameScreen>
 
     _animationController.forward();
     _loadQuestions();
+    AudioService().playMusic();
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    AudioService().stopMusic();
+    AudioService().dispose();
     super.dispose();
   }
 
@@ -88,8 +92,10 @@ class _GameScreenState extends State<GameScreen>
           _unescape.convert(_questions[_currentQuestionIndex].correctAnswer)) {
         _score++;
         _currentEmoji = '😄';
+        AudioService().playCorrectAnswerSound();
       } else {
         _currentEmoji = '😢';
+        AudioService().playWrongAnswerSound();
       }
     });
 
@@ -98,7 +104,7 @@ class _GameScreenState extends State<GameScreen>
     final navigator = Navigator.of(context);
 
     // Wait before moving to next question
-    Future.delayed(const Duration(milliseconds: 1500), () {
+    Future.delayed(const Duration(milliseconds: 1500), () async {
       if (_currentQuestionIndex < 9) {
         setState(() {
           _currentQuestionIndex++;
@@ -109,6 +115,7 @@ class _GameScreenState extends State<GameScreen>
         });
       } else {
         DatabaseService().updateStatistics(isPerfect: _score == 10);
+        await AudioService().playQuizCompleteSound();
         // Navigate to result screen when quiz is complete
         navigator.pushReplacement(
           MaterialPageRoute(
@@ -157,7 +164,9 @@ class _GameScreenState extends State<GameScreen>
               Icons.arrow_back,
               color: Theme.of(context).colorScheme.onSurface,
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
           ),
           title: Text(
             widget.category,
@@ -294,7 +303,9 @@ class _GameScreenState extends State<GameScreen>
                             child: ElevatedButton(
                               onPressed: _hasAnswered
                                   ? null
-                                  : () => _handleAnswerSelected(answer),
+                                  : () {
+                                      _handleAnswerSelected(answer);
+                                    },
                               style: ElevatedButton.styleFrom(
                                 padding: const EdgeInsets.all(16),
                                 backgroundColor: _getButtonColor(answer),

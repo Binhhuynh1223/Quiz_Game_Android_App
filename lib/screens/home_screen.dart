@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'achievements_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.changeThemeMode});
@@ -22,7 +21,7 @@ class HomeScreen extends StatelessWidget {
               size: 40,
             ),
             onPressed: () {
-              Navigator.of(context).pushNamed(AchievementsScreen.routeName);
+              Navigator.of(context).pushNamed("/achievements");
             },
           ),
         ],
