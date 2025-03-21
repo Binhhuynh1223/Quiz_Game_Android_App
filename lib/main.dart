@@ -1,4 +1,3 @@
-// lib/main.dart
 import 'package:ct484_project/screens/auth_screen.dart';
 import 'package:flutter/material.dart';
 import 'services/question_service.dart';
@@ -76,7 +75,7 @@ class _MyAppState extends State<MyApp> {
               return MaterialPageRoute(
                 builder: (context) => const AchievementsScreen(),
               );
-            case '/auth':
+            case AuthScreen.routeName:
               return MaterialPageRoute(
                 builder: (context) => AuthScreen(),
               );

@@ -1,3 +1,4 @@
+import 'package:ct484_project/services/database_service.dart';
 import 'package:flutter/material.dart';
 
 class AchievementsScreen extends StatelessWidget {
@@ -26,38 +27,113 @@ class AchievementsScreen extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildAchievementCard(
-            context,
-            title: 'Quick Learner',
-            description: 'Complete 5 quizzes',
-            icon: Icons.speed,
-            progress: 3,
-            total: 5,
-            colorScheme: colorScheme,
-          ),
-          _buildAchievementCard(
-            context,
-            title: 'Perfect Score',
-            description: 'Get 100% in any quiz',
-            icon: Icons.star,
-            progress: 0,
-            total: 1,
-            colorScheme: colorScheme,
-          ),
-          _buildAchievementCard(
-            context,
-            title: 'Knowledge Master',
-            description: 'Complete 50 questions',
-            icon: Icons.school,
-            progress: 25,
-            total: 50,
-            colorScheme: colorScheme,
-          ),
-        ],
-      ),
+      body: FutureBuilder<Map<String, int>>(
+          future: DatabaseService().getStatistics(), //SQLite
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            }
+
+            final stats =
+                snapshot.data ?? {'quizzes_taken': 0, 'perfect_quizzes': 0};
+            final quizzesTaken = stats['quizzes_taken']!;
+            final perfectQuizzes = stats['perfect_quizzes']!;
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Card(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  elevation: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Column(
+                          children: [
+                            Text(
+                              'Quizzes Taken',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '$quizzesTaken',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    color: colorScheme.primary,
+                                  ),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          children: [
+                            Text(
+                              'Perfect Quizzes',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '$perfectQuizzes',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmall
+                                  ?.copyWith(
+                                    color: colorScheme.primary,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                _buildAchievementCard(
+                  context,
+                  title: 'Quick Learner',
+                  description: 'Complete 5 quizzes',
+                  icon: Icons.speed,
+                  progress: quizzesTaken,
+                  total: 5,
+                  colorScheme: colorScheme,
+                ),
+                _buildAchievementCard(
+                  context,
+                  title: 'Perfect Score',
+                  description: 'Get 100% in any quiz',
+                  icon: Icons.star,
+                  progress: perfectQuizzes,
+                  total: 1,
+                  colorScheme: colorScheme,
+                ),
+                _buildAchievementCard(
+                  context,
+                  title: 'Knowledge Master',
+                  description: 'Complete 50 questions',
+                  icon: Icons.school,
+                  progress: quizzesTaken * 10,
+                  total: 50,
+                  colorScheme: colorScheme,
+                ),
+              ],
+            );
+          }),
     );
   }
 
