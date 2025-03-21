@@ -3,6 +3,7 @@ import 'package:pocketbase/pocketbase.dart';
 import '../models/user.dart';
 
 import 'pocketbase_service.dart';
+import 'achievement_service.dart';
 
 class AuthService {
   void Function(User? user)? onAuthChange;
@@ -28,7 +29,9 @@ class AuthService {
         'password': password,
         'passwordConfirm': password,
       });
-      return User.fromJson(record.toJson());
+      final user = User.fromJson(record.toJson());
+      await AchievementService().createAchievement(user.id); // Create achievements for new user
+      return user;
     } catch (error) {
       if (error is ClientException) {
         throw Exception(error.response['message']);
@@ -43,7 +46,9 @@ class AuthService {
     try {
       final authRecord =
           await pb.collection('users').authWithPassword(email, password);
-      return User.fromJson(authRecord.record.toJson());
+      final user = User.fromJson(authRecord.record.toJson());
+      await AchievementService().loadAchievements(user.id); // Load achievements for existing user
+      return user;
     } catch (error) {
       if (error is ClientException) {
         throw Exception(error.response['message']);

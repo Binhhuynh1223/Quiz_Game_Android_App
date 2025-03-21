@@ -1,9 +1,11 @@
-import 'package:ct484_project/services/database_service.dart';
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/question_service.dart';
 import 'package:html_unescape/html_unescape.dart';
 import './result_screen.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_manager.dart';
+import '../services/achievement_service.dart';
 
 class GameScreen extends StatefulWidget {
   static const routeName = '/game';
@@ -95,8 +97,6 @@ class _GameScreenState extends State<GameScreen>
 
     _animationController.forward(from: 0);
 
-    final navigator = Navigator.of(context);
-
     // Wait before moving to next question
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (_currentQuestionIndex < 9) {
@@ -108,9 +108,22 @@ class _GameScreenState extends State<GameScreen>
           _currentEmoji = '🤔';
         });
       } else {
-        DatabaseService().updateStatistics(isPerfect: _score == 10);
-        // Navigate to result screen when quiz is complete
-        navigator.pushReplacement(
+        // Update achievements if user is authenticated
+        final authManager = context.read<AuthManager>();
+        if (authManager.isAuth) {
+          final totalQuestions = _questions.length;
+          final incorrectAnswers = totalQuestions - _score;
+
+          AchievementService().updateAchievements(
+            authManager.user!.id,
+            questionsPlayed: totalQuestions,
+            correctAnswers: _score,
+            incorrectAnswers: incorrectAnswers,
+          );
+        }
+
+        // Navigate to result screen
+        Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (ctx) => ResultScreen(
               score: _score,
@@ -212,62 +225,54 @@ class _GameScreenState extends State<GameScreen>
                         ),
                         const SizedBox(height: 24),
                         // Question card
-                        SizedBox(
-                          height: 200,
-                          child: Material(
-                            elevation: 4,
-                            borderRadius: BorderRadius.circular(12),
-                            color: colorScheme.tertiaryContainer,
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                        Material(
+                          elevation: 4,
+                          borderRadius: BorderRadius.circular(12),
+                          color: colorScheme.tertiaryContainer,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'Question ${_currentQuestionIndex + 1}/10',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(
-                                                color: colorScheme
-                                                    .onPrimaryContainer,
-                                              ),
-                                        ),
-                                        Text(
-                                          'Score: $_score',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyLarge
-                                              ?.copyWith(
-                                                color: colorScheme
-                                                    .onPrimaryContainer,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 16),
                                     Text(
-                                      _unescape
-                                          .convert(currentQuestion.question),
+                                      'Question ${_currentQuestionIndex + 1}/10',
                                       style: Theme.of(context)
                                           .textTheme
-                                          .headlineMedium
+                                          .bodyLarge
                                           ?.copyWith(
                                             color:
                                                 colorScheme.onPrimaryContainer,
-                                            fontWeight: FontWeight.w500,
                                           ),
-                                      softWrap: true,
+                                    ),
+                                    Text(
+                                      'Score: $_score',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge
+                                          ?.copyWith(
+                                            color:
+                                                colorScheme.onPrimaryContainer,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ],
                                 ),
-                              ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  _unescape.convert(currentQuestion.question),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        color: colorScheme.onPrimaryContainer,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -282,45 +287,42 @@ class _GameScreenState extends State<GameScreen>
                       ],
                     ),
                     // Answer buttons
-                    Expanded(
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _currentAnswers.length,
-                        itemBuilder: (context, index) {
-                          final answer = _currentAnswers[index];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: ElevatedButton(
-                              onPressed: _hasAnswered
-                                  ? null
-                                  : () => _handleAnswerSelected(answer),
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.all(16),
-                                backgroundColor: _getButtonColor(answer),
-                                disabledBackgroundColor:
-                                    _getButtonColor(answer),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                              ),
-                              child: Text(
-                                answer,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(
-                                      color: _hasAnswered
-                                          ? Colors.black87
-                                          : colorScheme.onSecondaryContainer,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                textAlign: TextAlign.center,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _currentAnswers.length,
+                      itemBuilder: (context, index) {
+                        final answer = _currentAnswers[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: ElevatedButton(
+                            onPressed: _hasAnswered
+                                ? null
+                                : () => _handleAnswerSelected(answer),
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.all(16),
+                              backgroundColor: _getButtonColor(answer),
+                              disabledBackgroundColor: _getButtonColor(answer),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                          );
-                        },
-                      ),
+                            child: Text(
+                              answer,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    color: _hasAnswered
+                                        ? Colors.black87
+                                        : colorScheme.onSecondaryContainer,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

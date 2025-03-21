@@ -75,7 +75,7 @@ class _MyAppState extends State<MyApp> {
               return MaterialPageRoute(
                 builder: (context) => const AchievementsScreen(),
               );
-            case AuthScreen.routeName:
+            case '/auth':
               return MaterialPageRoute(
                 builder: (context) => AuthScreen(),
               );
