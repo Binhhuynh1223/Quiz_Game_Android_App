@@ -1,6 +1,5 @@
 import 'package:pocketbase/pocketbase.dart';
 import '../models/achievement.dart';
-import 'pocketbase_service.dart';
 
 class AchievementService {
   static final AchievementService _instance = AchievementService._internal();

@@ -30,7 +30,8 @@ class AuthService {
         'passwordConfirm': password,
       });
       final user = User.fromJson(record.toJson());
-      await AchievementService().createAchievement(user.id); // Create achievements for new user
+      await AchievementService()
+          .createAchievement(user.id); // Create achievements for new user
       return user;
     } catch (error) {
       if (error is ClientException) {
@@ -42,18 +43,18 @@ class AuthService {
 
   Future<User> login(String email, String password) async {
     final pb = await getPocketbaseInstance();
-
     try {
       final authRecord =
           await pb.collection('users').authWithPassword(email, password);
       final user = User.fromJson(authRecord.record.toJson());
-      await AchievementService().loadAchievements(user.id); // Load achievements for existing user
+      await AchievementService().loadAchievements(user.id);
+      print("Token after login: ${pb.authStore.token}"); // Kiểm tra token
       return user;
     } catch (error) {
       if (error is ClientException) {
         throw Exception(error.response['message']);
       }
-      throw Exception('An error occured:');
+      throw Exception('An error occurred: $error');
     }
   }
 
