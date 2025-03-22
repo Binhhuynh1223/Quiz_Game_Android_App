@@ -3,18 +3,16 @@ import '../models/achievement.dart';
 
 class AchievementService {
   static final AchievementService _instance = AchievementService._internal();
-  late final PocketBase client;
 
   factory AchievementService() {
     return _instance;
   }
 
-  AchievementService._internal() {
-    client = PocketBase('http://10.0.2.2:8090');
-  }
+  AchievementService._internal();
 
   Future<void> createAchievement(String userId) async {
     try {
+      final client = await getPocketbaseInstance();
       await client.collection('achievements').create(body: {
         'userId': userId,
         'questionsPlayed': 0,
@@ -29,6 +27,7 @@ class AchievementService {
 
   Future<Achievement?> loadAchievements(String userId) async {
     try {
+      final client = await getPocketbaseInstance();
       final records = await client.collection('achievements').getFullList(
             filter: 'userId = "$userId"',
           );
@@ -55,6 +54,7 @@ class AchievementService {
       int? correctAnswers,
       int? incorrectAnswers}) async {
     try {
+      final client = await getPocketbaseInstance();
       final achievements = await loadAchievements(userId);
       if (achievements != null) {
         achievements.update(

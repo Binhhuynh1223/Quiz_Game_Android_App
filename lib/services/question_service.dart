@@ -1,20 +1,19 @@
 import 'package:pocketbase/pocketbase.dart';
 import '../models/question.dart';
+import 'pocketbase_service.dart';
 
 class QuestionService {
   static final QuestionService _instance = QuestionService._internal();
-  late final PocketBase client;
 
   factory QuestionService() {
     return _instance;
   }
 
-  QuestionService._internal() {
-    client = PocketBase('http://10.0.2.2:8090');
-  }
+  QuestionService._internal();
 
   Future<List<RecordModel>> getQuestions() async {
     try {
+      final client = await getPocketbaseInstance();
       final records = await client.collection('questions').getFullList();
       return records;
     } catch (e) {
@@ -25,7 +24,7 @@ class QuestionService {
 
   Future<List<Question>> getRandomQuestionsByCategory(String category) async {
     try {
-      // First, try to get the raw response
+      final client = await getPocketbaseInstance();
       final ResultList result = await client.collection('questions').getList(
             page: 1,
             perPage: 500,
