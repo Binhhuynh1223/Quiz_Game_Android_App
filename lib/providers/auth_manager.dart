@@ -16,6 +16,8 @@ class AuthManager with ChangeNotifier {
       _loggedInUser = user;
       notifyListeners();
     });
+
+    tryAutoLogin();
   }
 
   bool get isAuth {
@@ -42,6 +44,7 @@ class AuthManager with ChangeNotifier {
     final user = await _authService.getUserFromStore();
     if (user != null) {
       _loggedInUser = user;
+      await AchievementService().loadAchievements(user.id);
       notifyListeners();
     }
   }

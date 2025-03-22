@@ -61,9 +61,9 @@ class _AuthScreenState extends State<AuthScreen> {
         if (mounted) {
           _switchAuthMode();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Signed up successfully!')),
+            const SnackBar(
+                content: Text('Signed up successfully! Please sign in.')),
           );
-          Navigator.of(context).pushReplacementNamed('/');
         }
       }
     } catch (error) {
