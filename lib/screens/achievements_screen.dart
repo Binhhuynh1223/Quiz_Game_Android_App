@@ -164,7 +164,7 @@ class AchievementsScreen extends StatelessWidget {
                   _buildAchievementCard(
                     context,
                     title: 'Quick Learner',
-                    description: 'Complete 5 quizzes',
+                    description: 'Complete 5 questions',
                     icon: Icons.speed,
                     progress: achievements?.questionsPlayed ?? 0,
                     total: 5,
@@ -172,8 +172,8 @@ class AchievementsScreen extends StatelessWidget {
                   ),
                   _buildAchievementCard(
                     context,
-                    title: 'Perfect Score',
-                    description: 'Get 100% in any quiz',
+                    title: 'First step',
+                    description: 'Get 1 correct answer',
                     icon: Icons.star,
                     progress: achievements?.correctAnswers ?? 0,
                     total: 1,
